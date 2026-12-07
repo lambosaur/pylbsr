@@ -343,7 +343,7 @@ def make_experiment_outputdir(
     if name:
         outputdir = Path(parent_path) / name
     else:
-        date = datetime.datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
+        date = datetime.datetime.now().strftime("%Y-%m-%d_%H:%M:%S")  # noqa: DTZ005 -- local wall-clock time is the intent for a directory name, not an unambiguous instant
         outputdir = Path(parent_path, date)
 
     try:

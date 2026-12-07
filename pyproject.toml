@@ -138,6 +138,7 @@ extend-select = [
   "RUF",  # ruff dev's own rules
   "SIM",  # pyflakes simplicity - encourages simpler code.
   "C90",  # more complexity rules
+  "DTZ",  # flake8-datetimez - naive datetimes (selected explicitly: ruff versions disagree on it otherwise)
 ]
 
 ignore = [
