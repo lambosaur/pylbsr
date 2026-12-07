@@ -372,7 +372,13 @@ def draw_structure(  # noqa: C901 -- one drawing pass per annotation kind, kept 
 
     # numbering, on the side away from the partner
     if numbering is not None:
-        labels = [numbering + k for k in range(n)] if isinstance(numbering, int) else list(numbering)
+        if number_every < 1:
+            raise ValueError(f"number_every must be >= 1, got {number_every}")
+        labels = (
+            [int(numbering) + k for k in range(n)]
+            if isinstance(numbering, (int, np.integer))
+            else list(numbering)
+        )
         if len(labels) != n:
             raise ValueError(f"numbering has {len(labels)} labels, expected {n}")
         normals = _away_normals(xy, table)

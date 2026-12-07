@@ -192,3 +192,15 @@ class TestDraw:
         with pytest.raises(ValueError, match="highlight"):
             rp.draw_structure(ax, "GGGAAACCC", "(((...)))", highlight=highlight)
         plt.close(fig)
+
+    def test_numbering_numpy_int(self):
+        fig, ax = plt.subplots()
+        rp.draw_structure(ax, "GGGAAACCC", "(((...)))", numbering=np.int64(5))
+        assert "10" in [t.get_text() for t in ax.texts]
+        plt.close(fig)
+
+    def test_number_every_must_be_positive(self):
+        fig, ax = plt.subplots()
+        with pytest.raises(ValueError, match="number_every"):
+            rp.draw_structure(ax, "GGGAAACCC", "(((...)))", number_every=0)
+        plt.close(fig)
