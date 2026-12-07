@@ -17,11 +17,17 @@ Consecutive exterior nucleotides are therefore unevenly spaced around helices, w
 keeps neighbouring helices from overlapping. Each subtree is scaled uniformly (scaling only x
 would shear the helix).
 
+A hairpin loop with fewer than 3 unpaired nucleotides (as when a consensus structure is
+projected onto a gapped alignment row) is laid out as if it had 3, and the placeholders are
+dropped: the loop is drawn open. Without this, the layout engines crowd or cross such loops,
+and RNApuzzler can crash on them.
+
 Only nested structures in `(`/`)`/`.` dot-bracket notation are supported (no pseudoknots).
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Literal
@@ -33,6 +39,8 @@ Engine = Literal["auto", "naview", "simple", "puzzler"]
 
 # ViennaRNA plot types, as in RNA.PLOT_TYPE_* (missing as named constants before 2.7).
 _PLOT_TYPE = {"simple": 0, "naview": 1, "puzzler": 4}
+# Smallest hairpin loop the layout engines get (ViennaRNA's minimal hairpin size).
+_MIN_HAIRPIN = 3
 
 
 def pair_table(structure: str) -> list[int]:
@@ -116,6 +124,26 @@ def min_distance(xy: np.ndarray) -> float:
     return float(d.min())
 
 
+def _pad_hairpins(structure: str, size: int = _MIN_HAIRPIN) -> tuple[str, np.ndarray]:
+    """Widen each hairpin loop to at least `size` unpaired nucleotides.
+
+    Returns the padded structure and, for each nucleotide of `structure`, its position in it.
+    """
+    parts: list[str] = []
+    idx: list[int] = []
+    i = n = 0
+    for m in re.finditer(r"\(\.*\)", structure):
+        b = m.end() - 1  # the loop's closing ")"
+        extra = max(size - (b - m.start() - 1), 0)
+        parts.append(structure[i:b] + "." * extra)
+        idx.extend(range(n, n + b - i))
+        n += b - i + extra
+        i = b
+    parts.append(structure[i:])
+    idx.extend(range(n, n + len(structure) - i))
+    return "".join(parts), np.array(idx)
+
+
 def _oriented(p: np.ndarray) -> np.ndarray:
     """Return a subtree layout with its closing pair on the x axis, 5' base at the origin.
 
@@ -159,13 +187,17 @@ def _subtree_coordinates(
     unpaired bases so tightly that nodes collide; the radial layout is roomier for small
     domains, RNApuzzler is safe for large ones. A candidate that raises `ValueError` (see
     `engine_coordinates`) is skipped.
+
+    Tiny hairpin loops are padded for the engines (see `_pad_hairpins`), and the placeholders
+    are dropped before the layout is checked.
     """
+    padded, idx = _pad_hairpins(sub)
     if engine != "auto":
-        return _oriented(engine_coordinates(sub, engine))
+        return _oriented(engine_coordinates(padded, engine)[idx])
     best, best_defects = None, None
     for candidate in ("naview", "simple", "puzzler"):
         try:
-            p = _oriented(engine_coordinates(sub, candidate))
+            p = _oriented(engine_coordinates(padded, candidate)[idx])
         except ValueError:
             continue
         defects = _defects(p, sub, min_dist, sides)
@@ -199,7 +231,9 @@ def flat_coordinates(
         engine: Layout of each helix subtree. `auto` (default) uses naview and falls back,
             per subtree, to the radial layout and then to RNApuzzler while the subtree has
             two nucleotides closer than `min_dist`, crossing segments, or nucleotides under
-            an adjacent backbone segment. A fixed engine is used as is.
+            an adjacent backbone segment. A fixed engine is used as is. Either way, a hairpin
+            loop with fewer than 3 unpaired nucleotides is laid out as if it had 3 and drawn
+            open.
         spacing: Length of one backbone step, in plot units.
         gap: Extra space after each helix subtree, in backbone steps.
         min_dist: Collision threshold of the `auto` fallback, in backbone steps.
