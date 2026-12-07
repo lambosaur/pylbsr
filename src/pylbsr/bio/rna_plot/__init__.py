@@ -1,7 +1,7 @@
 """RNA secondary-structure drawings with a flat exterior loop (helices above the backbone).
 
-Requires ViennaRNA (`pip install pylbsr[rna]`). Not imported by `pylbsr.bio`, so the rest of
-the package works without it.
+Layouts and ensemble probabilities come from ViennaRNA (the `RNA` module), a pylbsr
+dependency.
 
 - `layout`: coordinates (`flat_coordinates`) and layout checks.
 - `draw`: annotated drawing (`draw_structure`, `Loop`, `Track`).

@@ -44,6 +44,7 @@ dependencies = [
     "upsetplot>=0.9",
     "tqdm >=4.67.1,<5",
     "logomaker >=0.8",
+    "ViennaRNA >=2.6",
 ]
 
 [project.optional-dependencies]
@@ -68,11 +69,6 @@ dev = [
 torch = [
     #"tensorflow >=2.16",
     "torch >=2.5",
-]
-
-# ViennaRNA, for pylbsr.bio.rna_plot only. The conda package (bioconda viennarna) works too.
-rna = [
-    "ViennaRNA >=2.6",
 ]
 
 

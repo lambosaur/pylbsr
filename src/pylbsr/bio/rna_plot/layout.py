@@ -25,14 +25,7 @@ from contextlib import contextmanager
 from typing import Literal
 
 import numpy as np
-
-try:
-    import RNA
-except ImportError as e:
-    raise ImportError(
-        "ViennaRNA is required for pylbsr.bio.rna_plot. "
-        "Install with `pip install pylbsr[rna]` or `conda install -c bioconda viennarna`."
-    ) from e
+import RNA
 
 Engine = Literal["auto", "naview", "simple", "puzzler"]
 

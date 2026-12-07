@@ -3,12 +3,11 @@ import random
 import matplotlib
 import numpy as np
 import pytest
+import RNA
 
 matplotlib.use("Agg")
-pytest.importorskip("RNA")
 
 import matplotlib.pyplot as plt
-import RNA
 
 from pylbsr.bio import rna_plot as rp
 
