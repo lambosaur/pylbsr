@@ -28,6 +28,7 @@ Only nested structures in `(`/`)`/`.` dot-bracket notation are supported (no pse
 from __future__ import annotations
 
 import re
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Literal
@@ -41,6 +42,8 @@ Engine = Literal["auto", "naview", "simple", "puzzler"]
 _PLOT_TYPE = {"simple": 0, "naview": 1, "puzzler": 4}
 # Smallest hairpin loop the layout engines get (ViennaRNA's minimal hairpin size).
 _MIN_HAIRPIN = 3
+# RNA.cvar.rna_plot_type is process-wide: one layout at a time, across threads.
+_PLOT_TYPE_LOCK = threading.Lock()
 
 
 def pair_table(structure: str) -> list[int]:
@@ -79,13 +82,18 @@ def pair_list(structure: str) -> list[tuple[int, int]]:
 
 @contextmanager
 def _plot_type(engine: str) -> Iterator[None]:
-    """Temporarily set ViennaRNA's global layout type (read by RNA.get_xy_coordinates)."""
-    old = RNA.cvar.rna_plot_type
-    RNA.cvar.rna_plot_type = _PLOT_TYPE[engine]
-    try:
-        yield
-    finally:
-        RNA.cvar.rna_plot_type = old
+    """Temporarily set ViennaRNA's global layout type (read by RNA.get_xy_coordinates).
+
+    Holds a lock, so threads laying out at once do not get each other's engine. Code outside
+    pylbsr that sets `RNA.cvar.rna_plot_type` itself is not covered.
+    """
+    with _PLOT_TYPE_LOCK:
+        old = RNA.cvar.rna_plot_type
+        RNA.cvar.rna_plot_type = _PLOT_TYPE[engine]
+        try:
+            yield
+        finally:
+            RNA.cvar.rna_plot_type = old
 
 
 def engine_coordinates(structure: str, engine: Literal["naview", "simple", "puzzler"]) -> np.ndarray:

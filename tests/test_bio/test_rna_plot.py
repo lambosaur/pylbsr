@@ -1,4 +1,5 @@
 import random
+import threading
 
 import matplotlib
 import numpy as np
@@ -105,6 +106,23 @@ class TestFlatCoordinates:
         # RNApuzzler segfaults on "()" and "(())", and loops forever on "()()"
         with pytest.raises(ValueError, match="hairpin"):
             layout.engine_coordinates("..(())..", engine="puzzler")
+
+    def test_plot_type_serialises_threads(self):
+        # the engine is a process-wide ViennaRNA setting: a second thread must wait
+        seen = []
+
+        def other():
+            with layout._plot_type("naview"):
+                seen.append(RNA.cvar.rna_plot_type)
+
+        with layout._plot_type("puzzler"):
+            t = threading.Thread(target=other)
+            t.start()
+            t.join(timeout=0.2)
+            assert seen == []
+            assert RNA.cvar.rna_plot_type == layout._PLOT_TYPE["puzzler"]
+        t.join()
+        assert seen == [layout._PLOT_TYPE["naview"]]
 
     def test_global_plot_type_restored(self):
         old = RNA.cvar.rna_plot_type
