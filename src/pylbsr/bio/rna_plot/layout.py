@@ -83,15 +83,23 @@ def engine_coordinates(structure: str, engine: Literal["naview", "simple", "puzz
 
     Args:
         structure: Dot-bracket string.
-        engine: ViennaRNA layout: `naview`, `simple` (radial) or `puzzler` (RNApuzzler,
-            free of overlaps by construction).
+        engine: ViennaRNA layout: `naview`, `simple` (radial) or `puzzler` (RNApuzzler).
 
     Returns:
         Float array of shape (len(structure), 2).
+
+    Raises:
+        ValueError: if `engine` is `puzzler` and `structure` has a hairpin loop without
+            unpaired nucleotides (`()`), on which RNApuzzler crashes or never returns; or if
+            the layout has non-finite coordinates (RNApuzzler, on some tiny hairpin loops).
     """
+    if engine == "puzzler" and "()" in structure:
+        raise ValueError("RNApuzzler cannot lay out a hairpin loop without unpaired nucleotides")
     with _plot_type(engine):
         c = RNA.get_xy_coordinates(structure)
         p = np.array([[c.get(k).X, c.get(k).Y] for k in range(len(structure))], dtype=float)
+    if not np.isfinite(p).all():
+        raise ValueError(f"the {engine} layout has non-finite coordinates")
     if len(p) < 2:
         return p
     return p / max(float(np.median(np.linalg.norm(np.diff(p, axis=0), axis=1))), 1e-9)
@@ -147,19 +155,24 @@ def _subtree_coordinates(
     `min_dist`);
     if none is clean, the one with the fewest defects. naview packs multiloops with few
     unpaired bases so tightly that nodes collide; the radial layout is roomier for small
-    domains, RNApuzzler is safe for large ones.
+    domains, RNApuzzler is safe for large ones. A candidate that raises `ValueError` (see
+    `engine_coordinates`) is skipped.
     """
     if engine != "auto":
         return _oriented(engine_coordinates(sub, engine))
     best, best_defects = None, None
     for candidate in ("naview", "simple", "puzzler"):
-        p = _oriented(engine_coordinates(sub, candidate))
+        try:
+            p = _oriented(engine_coordinates(sub, candidate))
+        except ValueError:
+            continue
         defects = _defects(p, sub, min_dist, sides)
         if defects == (0, 0, -min_dist):
             return p
         if best_defects is None or defects < best_defects:
             best, best_defects = p, defects
-    assert best is not None
+    if best is None:
+        raise ValueError(f"no layout engine gave finite coordinates for {sub!r}")
     return best
 
 
@@ -191,6 +204,10 @@ def flat_coordinates(
 
     Returns:
         Float array of shape (len(structure), 2).
+
+    Raises:
+        ValueError: if the structure is not valid dot-bracket, or if no layout engine can lay
+            out one of its subtrees (see `engine_coordinates`).
     """
     table = pair_table(structure)
     n = len(structure)

@@ -12,6 +12,18 @@ import matplotlib.pyplot as plt
 from pylbsr.bio import rna_plot as rp
 
 TRNA_PHE = "GCGGAUUUAGCUCAGUUGGGAGAGCGCCAGACUGAAGAUCUGGAGGUCCUGUGUUCGAUCCACAGAAUUCGCACCA"
+# Random folds with every hairpin loop shrunk to 0 / 1 unpaired nucleotide, as when a
+# consensus structure is projected onto a gapped alignment row. On both, RNApuzzler returns
+# NaN coordinates for the inner subtree, and `auto` used to keep them.
+EMPTY_HAIRPINS = (
+    ".((((((((((...(((())).)....))))))(((.((.((.(((()))"
+    ").)).)).)))...(((((((...(((())))...)))))))..))))."
+)
+ONE_NT_HAIRPINS = (
+    ".(((..(((((((......((((((.))))))....)))))))....((((((..((((((((.((((((....(..(.(((...(.((((((("
+    "(((.........(((.(.).))).((.))(((.(((((((.(((...(((.)))...)))......((((.)))).))))))).))))))))))))"
+    ").)...))).)..)))))))..))..))))))))))))(((((.(((.))))))))..)))."
+)
 
 
 def _random_fold(n: int, seed: int) -> str:
@@ -69,6 +81,19 @@ class TestFlatCoordinates:
         xy = rp.flat_coordinates(db)
         assert rp.min_distance(xy) >= 0.6
         assert rp.segment_crossings(xy, db) == 0
+
+    @pytest.mark.parametrize("db", [EMPTY_HAIRPINS, ONE_NT_HAIRPINS])
+    def test_auto_coordinates_are_finite(self, db):
+        assert np.isfinite(rp.flat_coordinates(db)).all()
+
+    def test_puzzler_non_finite_raises(self):
+        with pytest.raises(ValueError, match="non-finite"):
+            rp.flat_coordinates(ONE_NT_HAIRPINS, engine="puzzler")
+
+    def test_puzzler_refuses_empty_hairpin(self):
+        # RNApuzzler segfaults on "()" and "(())", and loops forever on "()()"
+        with pytest.raises(ValueError, match="hairpin"):
+            rp.flat_coordinates("..(())..", engine="puzzler")
 
     def test_global_plot_type_restored(self):
         old = RNA.cvar.rna_plot_type
