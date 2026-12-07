@@ -73,7 +73,7 @@ class TestFlatCoordinates:
         # naview alone overlaps on these (checked when the fallback was added)
         db = _random_fold(n, seed)
         xy = rp.flat_coordinates(db)
-        assert rp.min_distance(xy) >= 0.5
+        assert rp.min_distance(xy) >= 0.6  # the `min_dist` default
         assert rp.segment_crossings(xy, db) == 0
 
     def test_trna_clean(self):
