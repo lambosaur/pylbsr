@@ -1,12 +1,16 @@
 """Nucleotide colourings for secondary-structure drawings.
 
-Two conventions, as known from the ViennaRNA tools:
+Two conventions, after the ViennaRNA tools:
 
 - RNAfold web server: a paired nucleotide gets the ensemble probability of *its drawn pair*,
   an unpaired one its probability of being unpaired; rainbow scale purple (0) -> red (1).
-- RNAalifold `alirna.ps`: both partners of a pair get the pair's colour; hue = number of
-  distinct canonical pair types in the alignment (1..6), paler = more sequences that cannot
-  form the pair; unpaired nucleotides white.
+- RNAalifold-style covariation (after `alirna.ps`): both partners of a pair get the pair's
+  colour; hue = number of distinct canonical pair types in the alignment (1..6), in
+  RNAalifold's order; unpaired nucleotides white. The paleness rule is pylbsr's own (see
+  `pair_color`), not RNAalifold's.
+
+The covariation colours take plain aligned rows and a dot-bracket string, whatever produced
+them (RNAalifold, mLocARNA, an Rfam alignment...).
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ RGBA = tuple[float, float, float, float]
 RNAFOLD_CMAP = mcolors.ListedColormap(
     [mcolors.hsv_to_rgb((0.8 * (1 - x), 0.85, 1.0)) for x in np.linspace(0, 1, 256)], name="rnafold"
 )
-# RNAalifold pair-type palette, by number of distinct pair types (1..6)
+# Pair-type palette in RNAalifold's hue order, by number of distinct pair types (1..6)
 PAIR_TYPE_COLORS = ["#d32f2f", "#c79100", "#2e7d32", "#00838f", "#1565c0", "#7b1fa2"]
 CANONICAL_PAIRS = frozenset({"AU", "UA", "GC", "CG", "GU", "UG"})
 MISSING_COLOR = "0.82"
@@ -126,7 +130,11 @@ def pair_conservation(alignment: Iterable[str], ci: int, cj: int) -> tuple[int, 
 
 
 def pair_color(n_types: int, frac_bad: float) -> RGBA:
-    """Return the RNAalifold-style colour of a pair (grey if no row can form it)."""
+    """Return the RNAalifold-style colour of a pair (grey if no row can form it).
+
+    The hue comes from `n_types`. The colour is mixed with white by 2 x `frac_bad`, at most
+    0.85 (pylbsr's rule).
+    """
     if n_types == 0:
         return mcolors.to_rgba("0.7")
     base = np.array(mcolors.to_rgb(PAIR_TYPE_COLORS[min(n_types, 6) - 1]))

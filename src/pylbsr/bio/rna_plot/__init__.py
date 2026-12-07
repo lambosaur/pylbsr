@@ -5,7 +5,7 @@ dependency.
 
 - `layout`: coordinates (`flat_coordinates`) and layout checks.
 - `draw`: annotated drawing (`draw_structure`, `Loop`, `Track`).
-- `colors`: RNAfold pair-probability and RNAalifold covariation colourings.
+- `colors`: RNAfold pair-probability and RNAalifold-style covariation colourings.
 """
 
 from .colors import (
