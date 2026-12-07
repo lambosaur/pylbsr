@@ -8,6 +8,12 @@ on:
 jobs:
   update-lock:
     runs-on: ubuntu-latest
+    # The repository's default GITHUB_TOKEN is read-only, so pushing the branch and opening
+    # the PR need these. The repository setting "Allow GitHub Actions to create and approve
+    # pull requests" must also be on.
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
 
