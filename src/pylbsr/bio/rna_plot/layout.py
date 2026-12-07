@@ -1,7 +1,9 @@
 """Flat-exterior-loop layout of an RNA secondary structure.
 
-The exterior loop is a straight horizontal backbone read 5'->3' from left to right, and every
-helix rooted on it is drawn above it (the VARNA "Radiate + flat exterior loop" style).
+The exterior loop is a straight horizontal backbone read 5'->3' from left to right, and the
+helices rooted on it stand on it, above it (the VARNA "Radiate + flat exterior loop" style).
+A helix at either end of the structure, with no backbone segment beyond it, can reach below
+the backbone on that outer side.
 ViennaRNA has no such layout (its layouts all curve the exterior loop), so each helix subtree
 is laid out by a ViennaRNA layout engine and then rigidly placed on the backbone.
 
@@ -197,7 +199,7 @@ def flat_coordinates(
         engine: Layout of each helix subtree. `auto` (default) uses naview and falls back,
             per subtree, to the radial layout and then to RNApuzzler while the subtree has
             two nucleotides closer than `min_dist`, crossing segments, or nucleotides under
-            the backbone. A fixed engine is used as is.
+            an adjacent backbone segment. A fixed engine is used as is.
         spacing: Length of one backbone step, in plot units.
         gap: Extra space after each helix subtree, in backbone steps.
         min_dist: Collision threshold of the `auto` fallback, in backbone steps.
