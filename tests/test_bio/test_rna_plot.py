@@ -178,3 +178,10 @@ class TestDraw:
         with pytest.raises(ValueError):
             rp.draw_structure(ax, "GGGAAACCC", "(((...)))", **kwargs)
         plt.close(fig)
+
+    @pytest.mark.parametrize("shape", [(5, 2), (12, 2), (9, 3)])
+    def test_xy_shape_checked(self, shape):
+        fig, ax = plt.subplots()
+        with pytest.raises(ValueError, match="xy"):
+            rp.draw_structure(ax, "GGGAAACCC", "(((...)))", xy=np.zeros(shape))
+        plt.close(fig)

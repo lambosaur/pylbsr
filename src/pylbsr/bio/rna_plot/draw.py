@@ -221,6 +221,8 @@ def draw_structure(  # noqa: C901 -- one drawing pass per annotation kind, kept 
         raise ValueError(f"constraint ({len(constraint)}) and structure ({n}) lengths differ")
     if xy is None:
         xy = flat_coordinates(structure, engine=engine)
+    elif np.shape(xy) != (n, 2):
+        raise ValueError(f"xy has shape {np.shape(xy)}, expected ({n}, 2)")
     table = pair_table(structure)
     pairs = set(pair_list(structure))
     cons = set(pair_list(constraint)) if constraint else set()
