@@ -46,3 +46,7 @@ pixi run test        # run the test suite
 pixi install -e bare  # no dev extras, for sanity-checking a plain install
 pixi install -e torch  # adds torch (heavy; opt-in only)
 ```
+
+## Examples
+
+- `examples/rna_plot_demo.ipynb`: RNA secondary-structure drawings with `pylbsr.bio.rna_plot`.

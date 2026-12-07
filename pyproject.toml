@@ -44,6 +44,7 @@ dependencies = [
     "upsetplot>=0.9",
     "tqdm >=4.67.1,<5",
     "logomaker >=0.8",
+    "ViennaRNA >=2.6",
 ]
 
 [project.optional-dependencies]
@@ -133,6 +134,7 @@ extend-select = [
   "RUF",  # ruff dev's own rules
   "SIM",  # pyflakes simplicity - encourages simpler code.
   "C90",  # more complexity rules
+  "DTZ",  # flake8-datetimez - naive datetimes (selected explicitly: ruff versions disagree on it otherwise)
 ]
 
 ignore = [
@@ -157,6 +159,8 @@ unfixable = [
 # Test files: names are self-documenting, and tests always return None -- docstrings and
 # return-type annotations on every test method are pure noise there, unlike in src/.
 "tests/**" = ["D", "ANN"]
+# Demo notebooks: small helper functions shown inline, not API -- same reasoning as tests.
+"examples/**" = ["D", "ANN"]
 
 # One-record-per-line GFF/genomic-coordinate fixture tables -- wrapping these would make
 # them harder to read, not easier.
