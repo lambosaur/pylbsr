@@ -185,3 +185,10 @@ class TestDraw:
         with pytest.raises(ValueError, match="xy"):
             rp.draw_structure(ax, "GGGAAACCC", "(((...)))", xy=np.zeros(shape))
         plt.close(fig)
+
+    @pytest.mark.parametrize("highlight", [[-1], [9]])
+    def test_highlight_out_of_range(self, highlight):
+        fig, ax = plt.subplots()
+        with pytest.raises(ValueError, match="highlight"):
+            rp.draw_structure(ax, "GGGAAACCC", "(((...)))", highlight=highlight)
+        plt.close(fig)

@@ -344,6 +344,8 @@ def draw_structure(  # noqa: C901 -- one drawing pass per annotation kind, kept 
         )
 
     for k in highlight:
+        if not 0 <= k < n:
+            raise ValueError(f"highlight position {k} is outside [0, {n})")
         ax.scatter(
             xy[k, 0],
             xy[k, 1],
