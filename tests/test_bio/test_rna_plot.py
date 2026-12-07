@@ -129,6 +129,18 @@ class TestColors:
         assert colors[2] == (1.0, 1.0, 1.0, 1.0)  # unpaired: white
         assert colors[0] == colors[6]
 
+    def test_covariation_dot_gaps(self):
+        dash = rp.covariation_colors(
+            "((...))", {"a": "GG-AAACC", "b": "GA-AAAUC", "c": "CG-AAACG"}, "GG-AAACC"
+        )
+        # '.', '~' and '_' are gaps too; a row gapped at both columns of a pair is ignored
+        dot = rp.covariation_colors(
+            "((...))",
+            {"a": "GG.AAACC", "b": "GA~AAAUC", "c": "CG_AAACG", "d": "...AAA.."},
+            "GG.AAACC",
+        )
+        assert dot == dash
+
     def test_covariation_length_mismatch(self):
         with pytest.raises(ValueError):
             rp.covariation_colors("((...))", ["GGAAACC"], "GGAAAC")

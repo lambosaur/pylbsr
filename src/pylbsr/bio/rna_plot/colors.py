@@ -32,6 +32,7 @@ RNAFOLD_CMAP = mcolors.ListedColormap(
 PAIR_TYPE_COLORS = ["#d32f2f", "#c79100", "#2e7d32", "#00838f", "#1565c0", "#7b1fa2"]
 CANONICAL_PAIRS = frozenset({"AU", "UA", "GC", "CG", "GU", "UG"})
 MISSING_COLOR = "0.82"
+GAP_CHARS = frozenset("-._~")
 
 
 def pairing_probability(
@@ -107,14 +108,14 @@ def pair_conservation(alignment: Iterable[str], ci: int, cj: int) -> tuple[int, 
     Rows gapped at both columns are ignored. Rows are upper-cased; T is read as U.
 
     Args:
-        alignment: Aligned sequences of equal length, gap character `-`.
+        alignment: Aligned sequences of equal length; `-`, `.`, `_` and `~` are gaps.
         ci: 0-based alignment column of the 5' partner.
         cj: 0-based alignment column of the 3' partner.
     """
     types, bad, n = set(), 0, 0
     for row in alignment:
         x, y = row[ci].upper().replace("T", "U"), row[cj].upper().replace("T", "U")
-        if x == "-" and y == "-":
+        if x in GAP_CHARS and y in GAP_CHARS:
             continue
         n += 1
         if x + y in CANONICAL_PAIRS:
@@ -141,14 +142,15 @@ def covariation_colors(
 
     Args:
         structure: Dot-bracket string of the *ungapped* reference sequence (what is drawn).
-        alignment: Aligned rows (dict name -> row, or a list of rows), gap character `-`.
+        alignment: Aligned rows (dict name -> row, or a list of rows); `-`, `.`, `_` and `~`
+            are gaps.
         reference: The aligned row of the drawn sequence; its ungapped length must equal
             `len(structure)`. It may or may not also be one of the `alignment` rows.
 
     Returns:
         One RGBA colour per nucleotide of `structure`.
     """
-    columns = [c for c, x in enumerate(reference) if x != "-"]
+    columns = [c for c, x in enumerate(reference) if x not in GAP_CHARS]
     if len(columns) != len(structure):
         raise ValueError(
             f"reference has {len(columns)} ungapped positions, structure has {len(structure)}"
