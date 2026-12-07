@@ -169,6 +169,8 @@ class TestDraw:
             {"focus": (0, 0)},
             {"node_colors": ["white"]},
             {"numbering": [1, 2]},
+            {"constraint": "((...))"},  # shorter than the structure
+            {"constraint": "(((...)))..."},  # longer
         ],
     )
     def test_invalid_inputs(self, kwargs):

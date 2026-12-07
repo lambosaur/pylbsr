@@ -199,7 +199,8 @@ def draw_structure(  # noqa: C901 -- one drawing pass per annotation kind, kept 
         flank_label: Legend label of the flank.
         loops: Loop motifs to circle.
         tracks: Spans to draw beside the backbone.
-        constraint: Dot-bracket of constrained pairs (e.g. consensus pairs of a guided fold).
+        constraint: Dot-bracket of constrained pairs (e.g. consensus pairs of a guided fold),
+            same length as `structure`.
         highlight: 0-based positions to outline in red (e.g. mutated nucleotides).
         highlight_label: Legend label of the highlighted nucleotides.
         numbering: Number of the first nucleotide (int), or one label per nucleotide (None =
@@ -216,6 +217,8 @@ def draw_structure(  # noqa: C901 -- one drawing pass per annotation kind, kept 
     n = len(structure)
     if len(seq) != n:
         raise ValueError(f"sequence ({len(seq)}) and structure ({n}) lengths differ")
+    if constraint and len(constraint) != n:
+        raise ValueError(f"constraint ({len(constraint)}) and structure ({n}) lengths differ")
     if xy is None:
         xy = flat_coordinates(structure, engine=engine)
     table = pair_table(structure)
