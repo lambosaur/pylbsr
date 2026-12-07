@@ -124,7 +124,11 @@ def engine_coordinates(structure: str, engine: Literal["naview", "simple", "puzz
 
 
 def min_distance(xy: np.ndarray) -> float:
-    """Return the smallest distance between two distinct nucleotides (inf if fewer than 2)."""
+    """Return the smallest distance between two distinct nucleotides (inf if fewer than 2).
+
+    Note: builds the full n x n distance matrix, fine up to a few thousand nucleotides
+    (see issue #9).
+    """
     if len(xy) < 2:
         return float("inf")
     d = np.linalg.norm(xy[:, None] - xy[None], axis=2)
@@ -234,6 +238,10 @@ def flat_coordinates(
         >>> bool((xy[[0, 1, 13, 14], 1] == 0).all())
         True
 
+    Note: `auto` checks each helix domain (a helix on the backbone and everything inside it)
+    for collisions and crossings, with memory quadratic in its size. Fine up to ~2 kb per
+    domain; a 4 kb domain takes about +650 MB (see issue #9).
+
     Args:
         structure: Nested dot-bracket string.
         engine: Layout of each helix subtree. `auto` (default) uses naview and falls back,
@@ -278,6 +286,9 @@ def segment_crossings(xy: np.ndarray, structure: str) -> int:
     """Count crossings between drawn segments (backbone steps and base-pair lines).
 
     Segments that share a nucleotide are not counted. Useful to check a layout.
+
+    Note: compares all segment pairs at once, so memory grows with the square of the
+    number of segments: about +650 MB for 4 kb (see issue #9).
 
     Args:
         xy: Coordinates from `flat_coordinates`.
